@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arrow Studio</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <span class="logo">🏹 Arrow Studio</span>
+      <button id="btn-export">⬇ Download PNG</button>
+    </header>
+    <main>
+      <div class="canvas-wrapper">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+      </div>
+      <aside id="sidebar">
+        <section>
+          <h3>Style</h3>
+
+          <label>Color
+            <input type="color" id="ctrl-color" value="#FF0000" />
+          </label>
+
+          <label>Stroke width <span class="val" id="val-stroke">18</span>px
+            <input type="range" id="ctrl-stroke" min="4" max="60" value="18" />
+          </label>
+
+          <label>Arrowhead style
+            <select id="ctrl-head-style">
+              <option value="triangle">Triangle</option>
+              <option value="chevron">Chevron</option>
+              <option value="stealth">Stealth</option>
+            </select>
+          </label>
+
+          <label>Arrowhead size <span class="val" id="val-head-size">2.5</span>×
+            <input type="range" id="ctrl-head-size" min="15" max="40" value="25" />
+          </label>
+
+          <label>Arrowhead angle <span class="val" id="val-head-angle">28</span>°
+            <input type="range" id="ctrl-head-angle" min="15" max="45" value="28" />
+          </label>
+
+          <label>Tail style
+            <select id="ctrl-tail-style">
+              <option value="flat">Flat</option>
+              <option value="round">Round</option>
+              <option value="indent">Indent</option>
+            </select>
+          </label>
+
+          <label>Bend <span class="val" id="val-bend">30</span>
+            <input type="range" id="ctrl-bend" min="-100" max="100" value="30" />
+          </label>
+
+          <label>Opacity <span class="val" id="val-opacity">100</span>%
+            <input type="range" id="ctrl-opacity" min="20" max="100" value="100" />
+          </label>
+        </section>
+
+        <section>
+          <h3>Outline</h3>
+          <label class="toggle-label">
+            <input type="checkbox" id="ctrl-outline-on" />
+            Enable outline
+          </label>
+          <label>Color
+            <input type="color" id="ctrl-outline-color" value="#000000" />
+          </label>
+          <label>Width <span class="val" id="val-outline-width">4</span>px
+            <input type="range" id="ctrl-outline-width" min="1" max="12" value="4" />
+          </label>
+        </section>
+
+        <section>
+          <h3>Drop Shadow</h3>
+          <label class="toggle-label">
+            <input type="checkbox" id="ctrl-shadow-on" />
+            Enable shadow
+          </label>
+          <label>Blur <span class="val" id="val-shadow-blur">8</span>px
+            <input type="range" id="ctrl-shadow-blur" min="2" max="24" value="8" />
+          </label>
+          <label>Offset X <span class="val" id="val-shadow-x">4</span>
+            <input type="range" id="ctrl-shadow-x" min="-20" max="20" value="4" />
+          </label>
+          <label>Offset Y <span class="val" id="val-shadow-y">4</span>
+            <input type="range" id="ctrl-shadow-y" min="-20" max="20" value="4" />
+          </label>
+          <label>Color
+            <input type="color" id="ctrl-shadow-color" value="#000000" />
+          </label>
+          <label>Shadow alpha <span class="val" id="val-shadow-alpha">53</span>%
+            <input type="range" id="ctrl-shadow-alpha" min="0" max="100" value="53" />
+          </label>
+        </section>
+
+        <section>
+          <h3>Presets</h3>
+          <div class="presets">
+            <button data-preset="default">Default</button>
+            <button data-preset="straight">Straight</button>
+            <button data-preset="chunky">Chunky</button>
+            <button data-preset="thin">Thin</button>
+            <button data-preset="shadow-pop">Shadow Pop</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
