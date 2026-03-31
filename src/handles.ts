@@ -3,11 +3,19 @@ import type { ArrowState } from './arrow.js';
 const HANDLE_RADIUS = 12;
 const CONTROL_RADIUS = 10;
 
-type HandleKey = 'start' | 'end' | 'control';
+type HandleKey = 'start' | 'end' | 'control' | 'body';
+
+function bezierPoint(t: number, p0: {x:number;y:number}, p1: {x:number;y:number}, p2: {x:number;y:number}) {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+    y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+  };
+}
 
 export class HandleManager {
   private active: HandleKey | null = null;
-  private scale = 1; // canvas CSS vs logical pixel ratio
+  private lastPos: { x: number; y: number } | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -41,6 +49,12 @@ export class HandleManager {
     if (Math.hypot(pos.x - end.x, pos.y - end.y) <= r) return 'end';
     if (Math.hypot(pos.x - start.x, pos.y - start.y) <= r) return 'start';
     if (Math.hypot(pos.x - control.x, pos.y - control.y) <= r * 0.85) return 'control';
+    // Check proximity to arrow curve
+    const threshold = 18 * scaleX;
+    for (let i = 0; i <= 60; i++) {
+      const pt = bezierPoint(i / 60, start, control, end);
+      if (Math.hypot(pos.x - pt.x, pos.y - pt.y) <= threshold) return 'body';
+    }
     return null;
   }
 
@@ -49,6 +63,7 @@ export class HandleManager {
     const hit = this.hitTest(pos);
     if (hit) {
       this.active = hit;
+      this.lastPos = pos;
       this.canvas.style.cursor = 'grabbing';
       e.preventDefault();
     }
@@ -57,7 +72,16 @@ export class HandleManager {
   private onMouseMove = (e: MouseEvent) => {
     const pos = this.canvasPos(e);
     if (this.active) {
-      this.arrow[this.active] = pos;
+      if (this.active === 'body') {
+        const dx = pos.x - this.lastPos!.x;
+        const dy = pos.y - this.lastPos!.y;
+        this.arrow.start.x += dx;   this.arrow.start.y += dy;
+        this.arrow.end.x += dx;     this.arrow.end.y += dy;
+        this.arrow.control.x += dx; this.arrow.control.y += dy;
+        this.lastPos = pos;
+      } else {
+        this.arrow[this.active] = pos;
+      }
       this.onUpdate();
       return;
     }

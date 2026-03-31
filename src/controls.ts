@@ -49,9 +49,8 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
   (el<HTMLSpanElement>('val-head-angle')).textContent = String(style.headAngle);
   (el<HTMLSelectElement>('ctrl-tail-style')).value = style.tailStyle;
-  // bend: not directly in style — skip here
-  (el<HTMLInputElement>('ctrl-opacity')).value = String(Math.round(style.opacity * 100));
-  (el<HTMLSpanElement>('val-opacity')).textContent = String(Math.round(style.opacity * 100));
+  (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
+  (el<HTMLSpanElement>('val-gap')).textContent = String(style.gap);
   (el<HTMLInputElement>('ctrl-outline-on')).checked = style.outlineOn;
   (el<HTMLInputElement>('ctrl-outline-color')).value = style.outlineColor;
   (el<HTMLInputElement>('ctrl-outline-width')).value = String(style.outlineWidth);
@@ -68,7 +67,7 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
   bindRange('ctrl-head-size', 'val-head-size', 10, () => style.headSize, v => style.headSize = v, fire);
   bindRange('ctrl-head-angle', 'val-head-angle', 1, () => style.headAngle, v => style.headAngle = v, fire);
   bindSelect('ctrl-tail-style', () => style.tailStyle, v => style.tailStyle = v as any, fire);
-  bindRange('ctrl-opacity', 'val-opacity', 100, () => style.opacity, v => style.opacity = v, fire);
+  bindRange('ctrl-gap', 'val-gap', 1, () => style.gap, v => style.gap = v, fire);
 
   bindCheckbox('ctrl-outline-on', () => style.outlineOn, v => style.outlineOn = v, fire);
   bindColor('ctrl-outline-color', () => style.outlineColor, v => style.outlineColor = v, fire);

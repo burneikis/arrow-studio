@@ -8,7 +8,7 @@ export interface ArrowStyle {
   headSize: number;      // multiplier of strokeWidth
   headAngle: number;     // degrees
   tailStyle: TailStyle;
-  opacity: number;       // 0–1
+  gap: number;           // px gap between shaft and arrowhead
   outlineOn: boolean;
   outlineColor: string;
   outlineWidth: number;
@@ -29,7 +29,7 @@ export function defaultStyle(): ArrowStyle {
     headSize: 4.0,
     headAngle: 28,
     tailStyle: 'flat',
-    opacity: 1,
+    gap: 0,
     outlineOn: false,
     outlineColor: '#000000',
     outlineWidth: 4,
@@ -118,19 +118,17 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
 /** How far back to start the shaft (in t-space) so it doesn't stick through the head */
 function shaftEndT(arrow: ArrowState): number {
   const {start, end, control, style} = arrow;
-  // Approximate: headLen / total arc length
   const headLen = style.strokeWidth * style.headSize;
+  const stopDist = headLen + style.gap;
   const dx = end.x - start.x, dy = end.y - start.y;
   const straight = Math.hypot(dx, dy);
   if (straight === 0) return 1;
-  // rough estimate using parametric step
-  // Walk back from t=1 until we are headLen away from tip
   let t = 1;
-  const steps = 100;
+  const steps = 200;
   for (let i = steps; i >= 0; i--) {
     const tt = i / steps;
     const pt = bezierPoint(tt, start, control, end);
-    if (Math.hypot(end.x - pt.x, end.y - pt.y) >= headLen * 0.75) {
+    if (Math.hypot(end.x - pt.x, end.y - pt.y) >= stopDist) {
       t = tt;
       break;
     }
@@ -141,7 +139,6 @@ function shaftEndT(arrow: ArrowState): number {
 export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
   const {style} = arrow;
   ctx.save();
-  ctx.globalAlpha = style.opacity;
 
   const endT = shaftEndT(arrow);
 

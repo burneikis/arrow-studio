@@ -37,6 +37,9 @@ header {
 }
 
 #btn-export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: var(--accent);
   color: #fff;
   border: none;
