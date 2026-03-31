@@ -126,11 +126,11 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     exportPNG(arrow, bgImage);
   }
-  if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
     e.preventDefault();
     undo();
   }
-  if ((e.metaKey || e.ctrlKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+  if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
     e.preventDefault();
     redo();
   }
