@@ -42,6 +42,8 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLElement>('val-head-length')).textContent = String(style.headLength);
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
   (el<HTMLElement>('val-head-angle')).textContent = String(style.headAngle);
+  (el<HTMLInputElement>('ctrl-head-inner-angle')).value = String(style.headInnerAngle);
+  (el<HTMLElement>('val-head-inner-angle')).textContent = String(style.headInnerAngle);
   (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
   (el<HTMLElement>('val-gap')).textContent = String(style.gap);
 }
@@ -53,6 +55,7 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
   bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire);
   bindSelect('ctrl-head-style', () => style.headStyle, v => style.headStyle = v as any, fire);
   bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire);
-  bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle,   v => style.headAngle = v,   1,  0, fire);
+  bindRange('ctrl-head-angle',       'val-head-angle',       () => style.headAngle,      v => style.headAngle = v,      1, 0, fire);
+  bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire);
   bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire);
 }

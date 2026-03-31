@@ -20,6 +20,7 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
     headStyle: 'stealth',
     headLength: 126,
     headAngle: 30,
+    headInnerAngle: 29,
   },
   thin: {
     ...defaultStyle(),

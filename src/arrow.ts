@@ -5,7 +5,8 @@ export interface ArrowStyle {
   strokeWidth: number;
   headStyle: HeadStyle;
   headLength: number;    // px length of arrowhead
-  headAngle: number;     // degrees
+  headAngle: number;     // degrees — outer half-angle
+  headInnerAngle: number; // degrees — pushes back-centre toward tip (0 = flat back)
   gap: number;           // px gap between shaft and arrowhead
 }
 
@@ -23,6 +24,7 @@ export function defaultStyle(): ArrowStyle {
     headStyle: 'triangle',
     headLength: 72,
     headAngle: 28,
+    headInnerAngle: 0,
     gap: 0,
   };
 }
@@ -80,9 +82,18 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
   const right = { x: tip.x - headLen * Math.cos(angle + halfAngle), y: tip.y - headLen * Math.sin(angle + halfAngle) };
 
   ctx.beginPath();
+  // Back-centre point used by triangle (when innerAngle > 0) and stealth.
+  const innerRad = (style.headInnerAngle * Math.PI) / 180;
+  const midDist = headLen * Math.cos(halfAngle + innerRad);
+  const mid = {
+    x: tip.x - midDist * Math.cos(angle),
+    y: tip.y - midDist * Math.sin(angle),
+  };
+
   if (style.headStyle === 'triangle') {
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
+    if (style.headInnerAngle > 0) ctx.lineTo(mid.x, mid.y);
     ctx.lineTo(right.x, right.y);
     ctx.closePath();
     if (fill) ctx.fill(); else ctx.stroke();
@@ -93,10 +104,6 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
     ctx.lineTo(right.x, right.y);
     ctx.stroke();
   } else if (style.headStyle === 'stealth') {
-    const mid = {
-      x: tip.x - headLen * 0.55 * Math.cos(angle),
-      y: tip.y - headLen * 0.55 * Math.sin(angle),
-    };
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
     ctx.lineTo(mid.x, mid.y);
