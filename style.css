@@ -36,13 +36,16 @@ header {
   letter-spacing: -0.02em;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 #btn-export, #btn-copy {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--accent);
-  color: #fff;
-  border: none;
   border-radius: var(--radius);
   padding: 8px 18px;
   font-size: 0.9rem;
@@ -50,7 +53,20 @@ header {
   cursor: pointer;
   transition: background 0.15s;
 }
-#btn-export:hover, #btn-copy:hover { background: var(--accent-hover); }
+
+#btn-export {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+}
+#btn-export:hover { background: var(--accent-hover); }
+
+#btn-copy {
+  background: var(--surface-2, #2a2a2a);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+#btn-copy:hover { background: var(--surface-3, #333); }
 
 main {
   display: flex;
