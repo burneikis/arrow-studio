@@ -9,7 +9,7 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
   },
   straight: {
     ...defaultStyle(),
-    headStyle: 'triangle',
+    headStyle: 'filled',
     headAngle: 25,
     headLength: 64,
     strokeWidth: 16,
@@ -17,7 +17,7 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
   chunky: {
     ...defaultStyle(),
     strokeWidth: 36,
-    headStyle: 'stealth',
+    headStyle: 'filled',
     headLength: 126,
     headAngle: 30,
     headInnerAngle: 29,
@@ -25,14 +25,14 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
   thin: {
     ...defaultStyle(),
     strokeWidth: 6,
-    headStyle: 'chevron',
+    headStyle: 'open',
     headLength: 30,
     headAngle: 22,
   },
   'shadow-pop': {
     ...defaultStyle(),
     strokeWidth: 22,
-    headStyle: 'triangle',
+    headStyle: 'filled',
     headLength: 99,
     headAngle: 28,
   },

@@ -27,17 +27,17 @@ function bindColor(id: string, get: () => string, set: (v: string) => void, onCh
   input.addEventListener('input', () => { set(input.value); onChange(); });
 }
 
-function bindSelect(id: string, get: () => string, set: (v: string) => void, onChange: () => void) {
-  const input = el<HTMLSelectElement>(id);
-  input.value = get();
-  input.addEventListener('change', () => { set(input.value); onChange(); });
+function bindCheckbox(id: string, get: () => boolean, set: (v: boolean) => void, onChange: () => void) {
+  const input = el<HTMLInputElement>(id);
+  input.checked = get();
+  input.addEventListener('change', () => { set(input.checked); onChange(); });
 }
 
 export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLInputElement>('ctrl-color')).value = style.color;
   (el<HTMLInputElement>('ctrl-stroke')).value = String(style.strokeWidth);
   (el<HTMLElement>('val-stroke')).textContent = String(style.strokeWidth);
-  (el<HTMLSelectElement>('ctrl-head-style')).value = style.headStyle;
+  (el<HTMLInputElement>('ctrl-filled')).checked = style.headStyle === 'filled';
   (el<HTMLInputElement>('ctrl-head-length')).value = String(style.headLength);
   (el<HTMLElement>('val-head-length')).textContent = String(style.headLength);
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
@@ -53,9 +53,20 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
 
   bindColor('ctrl-color', () => style.color, v => style.color = v, fire);
   bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire);
-  bindSelect('ctrl-head-style', () => style.headStyle, v => style.headStyle = v as any, fire);
+  bindCheckbox('ctrl-filled', () => style.headStyle === 'filled', v => { style.headStyle = v ? 'filled' : 'open'; }, fire);
   bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire);
-  bindRange('ctrl-head-angle',       'val-head-angle',       () => style.headAngle,      v => style.headAngle = v,      1, 0, fire);
+  bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle, v => {
+    style.headAngle = v;
+    // Keep inner angle >= outer angle - 5
+    const innerInput = el<HTMLInputElement>('ctrl-head-inner-angle');
+    const minInner = v - 5;
+    innerInput.min = String(minInner);
+    if (style.headInnerAngle < minInner) {
+      style.headInnerAngle = minInner;
+      innerInput.value = String(minInner);
+      el<HTMLElement>('val-head-inner-angle').textContent = String(minInner);
+    }
+  }, 1, 0, fire);
   bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire);
   bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire);
 }

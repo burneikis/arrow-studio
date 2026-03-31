@@ -1,4 +1,4 @@
-export type HeadStyle = 'triangle' | 'chevron' | 'stealth';
+export type HeadStyle = 'filled' | 'open';
 
 export interface ArrowStyle {
   color: string;
@@ -21,10 +21,10 @@ export function defaultStyle(): ArrowStyle {
   return {
     color: '#FF0000',
     strokeWidth: 18,
-    headStyle: 'triangle',
+    headStyle: 'filled',
     headLength: 72,
     headAngle: 28,
-    headInnerAngle: 0,
+    headInnerAngle: 23,
     gap: 0,
   };
 }
@@ -82,34 +82,28 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
   const right = { x: tip.x - headLen * Math.cos(angle + halfAngle), y: tip.y - headLen * Math.sin(angle + halfAngle) };
 
   ctx.beginPath();
-  // Back-centre point used by triangle (when innerAngle > 0) and stealth.
-  const innerRad = (style.headInnerAngle * Math.PI) / 180;
+  // Clamp inner angle: must be >= (headAngle - 5) so the notch stays reasonable.
+  const clampedInner = Math.max(style.headInnerAngle, style.headAngle - 5);
+  const innerRad = (clampedInner * Math.PI) / 180;
   const midDist = headLen * Math.cos(halfAngle + innerRad);
   const mid = {
     x: tip.x - midDist * Math.cos(angle),
     y: tip.y - midDist * Math.sin(angle),
   };
 
-  if (style.headStyle === 'triangle') {
+  if (style.headStyle === 'filled') {
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
-    if (style.headInnerAngle > 0) ctx.lineTo(mid.x, mid.y);
+    if (clampedInner > 0) ctx.lineTo(mid.x, mid.y);
     ctx.lineTo(right.x, right.y);
     ctx.closePath();
     if (fill) ctx.fill(); else ctx.stroke();
-  } else if (style.headStyle === 'chevron') {
+  } else if (style.headStyle === 'open') {
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(right.x, right.y);
     ctx.stroke();
-  } else if (style.headStyle === 'stealth') {
-    ctx.moveTo(tip.x, tip.y);
-    ctx.lineTo(left.x, left.y);
-    ctx.lineTo(mid.x, mid.y);
-    ctx.lineTo(right.x, right.y);
-    ctx.closePath();
-    if (fill) ctx.fill(); else ctx.stroke();
   }
 }
 
@@ -153,7 +147,7 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
   drawShaft(ctx, arrow, endT);
   ctx.stroke();
 
-  drawArrowhead(ctx, arrow, style.headStyle !== 'chevron');
+  drawArrowhead(ctx, arrow, style.headStyle === 'filled');
 
   ctx.restore();
 }
