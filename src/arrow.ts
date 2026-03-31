@@ -4,7 +4,7 @@ export interface ArrowStyle {
   color: string;
   strokeWidth: number;
   headStyle: HeadStyle;
-  headSize: number;      // multiplier of strokeWidth
+  headLength: number;    // px length of arrowhead
   headAngle: number;     // degrees
   gap: number;           // px gap between shaft and arrowhead
 }
@@ -21,7 +21,7 @@ export function defaultStyle(): ArrowStyle {
     color: '#FF0000',
     strokeWidth: 18,
     headStyle: 'triangle',
-    headSize: 4.0,
+    headLength: 72,
     headAngle: 28,
     gap: 0,
   };
@@ -72,7 +72,7 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
   const {start, end, control, style} = arrow;
   const tangent = normalize(bezierTangent(1, start, control, end));
   const tip = end;
-  const headLen = style.strokeWidth * style.headSize + extraHeadLen;
+  const headLen = style.headLength + extraHeadLen;
   const halfAngle = (style.headAngle * Math.PI) / 180;
 
   const angle = Math.atan2(tangent.y, tangent.x);

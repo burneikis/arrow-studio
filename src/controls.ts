@@ -38,8 +38,8 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLInputElement>('ctrl-stroke')).value = String(style.strokeWidth);
   (el<HTMLElement>('val-stroke')).textContent = String(style.strokeWidth);
   (el<HTMLSelectElement>('ctrl-head-style')).value = style.headStyle;
-  (el<HTMLInputElement>('ctrl-head-size')).value = String(Math.round(style.headSize * 10));
-  (el<HTMLElement>('val-head-size')).textContent = style.headSize.toFixed(1);
+  (el<HTMLInputElement>('ctrl-head-length')).value = String(style.headLength);
+  (el<HTMLElement>('val-head-length')).textContent = String(style.headLength);
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
   (el<HTMLElement>('val-head-angle')).textContent = String(style.headAngle);
   (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
@@ -52,7 +52,7 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
   bindColor('ctrl-color', () => style.color, v => style.color = v, fire);
   bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire);
   bindSelect('ctrl-head-style', () => style.headStyle, v => style.headStyle = v as any, fire);
-  bindRange('ctrl-head-size',  'val-head-size',  () => style.headSize,    v => style.headSize = v,    10, 1, fire);
+  bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire);
   bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle,   v => style.headAngle = v,   1,  0, fire);
   bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire);
 }
