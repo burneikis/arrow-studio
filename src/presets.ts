@@ -1,7 +1,7 @@
 import type { ArrowStyle } from './arrow.js';
 import { defaultStyle } from './arrow.js';
 
-export type BuiltinPresetName = 'default' | 'straight' | 'chunky' | 'thin' | 'shadow-pop';
+export type BuiltinPresetName = 'default' | 'straight' | 'chunky' | 'thin';
 
 export interface CustomPreset {
   id: string;
@@ -34,13 +34,6 @@ export const BUILTIN_PRESETS: Record<BuiltinPresetName, Partial<ArrowStyle>> = {
     headStyle: 'open',
     headLength: 30,
     headAngle: 22,
-  },
-  'shadow-pop': {
-    ...defaultStyle(),
-    strokeWidth: 22,
-    headStyle: 'filled',
-    headLength: 99,
-    headAngle: 28,
   },
 };
 
