@@ -185,7 +185,8 @@ select {
   gap: 6px;
 }
 
-.presets button {
+/* Generic preset button (used by both built-in and custom) */
+.preset-btn {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
@@ -194,15 +195,118 @@ select {
   font-size: 0.8rem;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
 }
-.presets button:hover {
+.preset-btn:hover {
   border-color: var(--accent);
   background: #2e1a1a;
 }
-.presets button.active {
+.preset-btn.active {
   border-color: var(--accent);
   background: #3a1a1a;
   color: #fff;
+}
+
+/* Custom preset: button + delete side-by-side */
+.preset-custom-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.preset-custom-item .preset-btn {
+  flex: 1;
+  min-width: 0;
+  border-radius: 6px 0 0 6px;
+}
+.preset-delete {
+  background: var(--surface);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+  padding: 5px 7px;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.preset-delete:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Save preset row / form */
+.save-preset-row {
+  margin-top: 2px;
+}
+.btn-save-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  width: 100%;
+  justify-content: center;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-save-preset:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.save-preset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.save-preset-form input[type="text"] {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  width: 100%;
+  outline: none;
+}
+.save-preset-form input[type="text"]:focus {
+  border-color: var(--accent);
+}
+.save-preset-form-actions {
+  display: flex;
+  gap: 6px;
+}
+.save-preset-form-actions button {
+  flex: 1;
+  border-radius: 6px;
+  padding: 5px 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.save-preset-form-actions button:first-child {
+  background: var(--accent);
+  color: #fff;
+}
+.save-preset-form-actions button:first-child:hover {
+  background: var(--accent-hover);
+}
+.save-preset-form-actions button.btn-ghost {
+  background: var(--surface);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.save-preset-form-actions button.btn-ghost:hover {
+  color: var(--text);
 }
 
 /* Background import row */

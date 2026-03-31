@@ -25,6 +25,25 @@
         <canvas id="canvas" width="1280" height="720"></canvas>
       </div>
       <aside id="sidebar">
+        <!-- Presets -->
+        <section id="section-presets">
+          <h3>Presets</h3>
+          <div class="presets" id="preset-list"></div>
+          <div id="save-preset-row" class="save-preset-row">
+            <button id="btn-save-preset" class="btn-save-preset">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Save preset
+            </button>
+          </div>
+          <div id="save-preset-form" class="save-preset-form" hidden>
+            <input id="preset-name-input" type="text" placeholder="Preset name…" maxlength="32" />
+            <div class="save-preset-form-actions">
+              <button id="btn-preset-confirm">Save</button>
+              <button id="btn-preset-cancel" class="btn-ghost">Cancel</button>
+            </div>
+          </div>
+        </section>
+
         <section>
 
           <div class="bg-import-row">
