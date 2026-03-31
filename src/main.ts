@@ -1,12 +1,41 @@
 import { drawArrow, defaultStyle, type ArrowState } from './arrow.js';
 import { HandleManager } from './handles.js';
 import { bindControls, syncControlsToStyle } from './controls.js';
-import { exportPNG } from './export.js';
+import { exportPNG, copyPNG } from './export.js';
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 
-// Initial arrow state
+// ── Background image ──────────────────────────────────────────────────────────
+let bgImage: HTMLImageElement | null = null;
+
+const bgInput = document.getElementById('btn-bg-input') as HTMLInputElement;
+const bgLabel = document.getElementById('btn-bg-label') as HTMLElement;
+const bgClear = document.getElementById('btn-bg-clear') as HTMLButtonElement;
+
+bgInput.addEventListener('change', () => {
+  const file = bgInput.files?.[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    bgImage = img;
+    bgLabel.textContent = file.name.length > 20 ? file.name.slice(0, 18) + '…' : file.name;
+    bgClear.hidden = false;
+    redraw();
+  };
+  img.src = url;
+});
+
+bgClear.addEventListener('click', () => {
+  bgImage = null;
+  bgInput.value = '';
+  bgLabel.textContent = 'Import background…';
+  bgClear.hidden = true;
+  redraw();
+});
+
+// ── Arrow state ───────────────────────────────────────────────────────────────
 const arrow: ArrowState = {
   start:   { x: 200, y: 360 },
   end:     { x: 1080, y: 360 },
@@ -14,34 +43,104 @@ const arrow: ArrowState = {
   style: defaultStyle(),
 };
 
+// ── Undo / redo ───────────────────────────────────────────────────────────────
+type Snapshot = { start: {x:number;y:number}; end: {x:number;y:number}; control: {x:number;y:number}; style: ReturnType<typeof defaultStyle> };
+
+const history: Snapshot[] = [];
+let historyIdx = -1;
+
+function snapshot(): Snapshot {
+  return {
+    start:   { ...arrow.start },
+    end:     { ...arrow.end },
+    control: { ...arrow.control },
+    style:   { ...arrow.style },
+  };
+}
+
+function pushHistory() {
+  // Drop any redo states
+  history.splice(historyIdx + 1);
+  history.push(snapshot());
+  historyIdx = history.length - 1;
+}
+
+function applySnapshot(s: Snapshot) {
+  Object.assign(arrow.start, s.start);
+  Object.assign(arrow.end, s.end);
+  Object.assign(arrow.control, s.control);
+  Object.assign(arrow.style, s.style);
+  syncControlsToStyle(arrow.style);
+  redraw();
+}
+
+function undo() {
+  if (historyIdx > 0) {
+    historyIdx--;
+    applySnapshot(history[historyIdx]);
+  }
+}
+
+function redo() {
+  if (historyIdx < history.length - 1) {
+    historyIdx++;
+    applySnapshot(history[historyIdx]);
+  }
+}
+
+// ── Redraw ────────────────────────────────────────────────────────────────────
 function redraw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (bgImage) ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
   drawArrow(ctx, arrow);
   handles.drawHandles(ctx);
 }
 
+// ── Handles ───────────────────────────────────────────────────────────────────
 const handles = new HandleManager(canvas, arrow, redraw);
+handles.onDragEnd = pushHistory;
 
-// Style controls
-bindControls(arrow.style, () => redraw());
+// ── Style controls ────────────────────────────────────────────────────────────
+bindControls(arrow.style, () => { pushHistory(); redraw(); });
 
-// Export
+// ── Export / copy ─────────────────────────────────────────────────────────────
 document.getElementById('btn-export')!.addEventListener('click', () => {
-  exportPNG(arrow);
+  exportPNG(arrow, bgImage);
 });
 
-// Cmd/Ctrl+S shortcut
-document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-    e.preventDefault();
-    exportPNG(arrow);
+document.getElementById('btn-copy')!.addEventListener('click', async () => {
+  const btn = document.getElementById('btn-copy') as HTMLButtonElement;
+  try {
+    await copyPNG(arrow, bgImage);
+    const orig = btn.textContent!;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  } catch {
+    alert('Copy to clipboard failed. Your browser may require HTTPS or clipboard permission.');
   }
 });
 
-// Initial draw
+// ── Keyboard shortcuts ────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    e.preventDefault();
+    exportPNG(arrow, bgImage);
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    undo();
+  }
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+    e.preventDefault();
+    redo();
+  }
+});
+
+// ── Initial state ─────────────────────────────────────────────────────────────
+pushHistory(); // record initial state
 redraw();
 
-// ── Canvas pan / zoom via scroll ─────────────────────────────────────────────
+// ── Canvas pan / zoom via scroll ──────────────────────────────────────────────
 const wrapper = document.querySelector('.canvas-wrapper') as HTMLElement;
 
 let panX = 0;
@@ -60,10 +159,8 @@ wrapper.addEventListener('wheel', (e: WheelEvent) => {
   e.preventDefault();
 
   if (e.altKey) {
-    // Alt + scroll → zoom
     const delta = -e.deltaY * ZOOM_SPEED;
     const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * (1 + delta)));
-    // Zoom towards cursor position relative to wrapper center
     const rect = wrapper.getBoundingClientRect();
     const cx = e.clientX - (rect.left + rect.width / 2);
     const cy = e.clientY - (rect.top + rect.height / 2);
@@ -71,10 +168,8 @@ wrapper.addEventListener('wheel', (e: WheelEvent) => {
     panY = cy + (panY - cy) * (newZoom / zoom);
     zoom = newZoom;
   } else if (e.ctrlKey) {
-    // Ctrl + scroll → pan horizontal
     panX -= e.deltaY;
   } else {
-    // Scroll → pan vertical (deltaY) and horizontal (deltaX for trackpads)
     panY -= e.deltaY;
     panX -= e.deltaX;
   }

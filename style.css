@@ -188,3 +188,44 @@ select {
   background: #3a1a1a;
   color: #fff;
 }
+
+/* Background import row */
+.bg-import-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.btn-bg-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  flex: 1;
+  transition: border-color 0.15s;
+}
+.btn-bg-file:hover {
+  border-color: var(--accent);
+}
+
+#btn-bg-clear {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  line-height: 1;
+}
+#btn-bg-clear:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}

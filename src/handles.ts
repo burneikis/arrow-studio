@@ -16,6 +16,7 @@ function bezierPoint(t: number, p0: {x:number;y:number}, p1: {x:number;y:number}
 export class HandleManager {
   private active: HandleKey | null = null;
   private lastPos: { x: number; y: number } | null = null;
+  onDragEnd: (() => void) | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -90,8 +91,11 @@ export class HandleManager {
   };
 
   private onMouseUp = () => {
-    this.active = null;
-    this.canvas.style.cursor = 'default';
+    if (this.active !== null) {
+      this.active = null;
+      this.canvas.style.cursor = 'default';
+      this.onDragEnd?.();
+    }
   };
 
   drawHandles(ctx: CanvasRenderingContext2D) {
