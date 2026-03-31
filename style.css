@@ -64,10 +64,11 @@ main {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  overflow: auto;
+  overflow: hidden;
   background:
     repeating-conic-gradient(#2c2c38 0% 25%, #222228 0% 50%)
     0 0 / 24px 24px;
+  user-select: none;
 }
 
 canvas {
@@ -77,6 +78,8 @@ canvas {
   border: 1px solid var(--border);
   border-radius: 4px;
   cursor: default;
+  transform-origin: center center;
+  will-change: transform;
 }
 
 #sidebar {
@@ -127,6 +130,13 @@ label.toggle-label {
   align-items: center;
   gap: 8px;
   color: var(--text);
+}
+
+label.label-inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-dim);
 }
 
 input[type="range"] {

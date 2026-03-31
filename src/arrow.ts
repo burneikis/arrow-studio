@@ -1,5 +1,4 @@
 export type HeadStyle = 'triangle' | 'chevron' | 'stealth';
-export type TailStyle = 'flat' | 'round' | 'indent';
 
 export interface ArrowStyle {
   color: string;
@@ -7,11 +6,7 @@ export interface ArrowStyle {
   headStyle: HeadStyle;
   headSize: number;      // multiplier of strokeWidth
   headAngle: number;     // degrees
-  tailStyle: TailStyle;
   gap: number;           // px gap between shaft and arrowhead
-  outlineOn: boolean;
-  outlineColor: string;
-  outlineWidth: number;
 }
 
 export interface ArrowState {
@@ -28,11 +23,7 @@ export function defaultStyle(): ArrowStyle {
     headStyle: 'triangle',
     headSize: 4.0,
     headAngle: 28,
-    tailStyle: 'flat',
     gap: 0,
-    outlineOn: false,
-    outlineColor: '#000000',
-    outlineWidth: 4,
   };
 }
 
@@ -146,49 +137,11 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
 
   const endT = shaftEndT(arrow);
 
-  // Outline pass
-  if (style.outlineOn) {
-    ctx.save();
-    ctx.strokeStyle = style.outlineColor;
-    ctx.lineWidth = style.strokeWidth + style.outlineWidth * 2;
-    ctx.lineCap = style.tailStyle === 'round' ? 'round' : style.tailStyle === 'indent' ? 'square' : 'butt';
-    ctx.lineJoin = 'round';
-
-    drawShaft(ctx, arrow, endT);
-    ctx.stroke();
-
-    if (style.headStyle !== 'chevron') {
-      ctx.fillStyle = style.outlineColor;
-    }
-    ctx.lineWidth = style.strokeWidth + style.outlineWidth * 2;
-    drawArrowhead(ctx, arrow, style.headStyle !== 'chevron', style.outlineWidth);
-
-    ctx.restore();
-  }
-
-  // Main fill pass
   ctx.strokeStyle = style.color;
   ctx.fillStyle = style.color;
   ctx.lineWidth = style.strokeWidth;
-  ctx.lineCap = style.tailStyle === 'round' ? 'round' : style.tailStyle === 'indent' ? 'square' : 'butt';
+  ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
-
-  // Indent tail: draw a small notch
-  if (style.tailStyle === 'indent') {
-    const {start, end, control} = arrow;
-    const tang = normalize(bezierTangent(0, start, control, end));
-    const indentDepth = style.strokeWidth * 0.6;
-    ctx.save();
-    ctx.fillStyle = style.color;
-    ctx.beginPath();
-    ctx.arc(
-      start.x + tang.x * indentDepth * 0.3,
-      start.y + tang.y * indentDepth * 0.3,
-      style.strokeWidth / 2, 0, Math.PI * 2
-    );
-    ctx.fill();
-    ctx.restore();
-  }
 
   drawShaft(ctx, arrow, endT);
   ctx.stroke();

@@ -20,9 +20,6 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
     headStyle: 'stealth',
     headSize: 3.5,
     headAngle: 30,
-    outlineOn: true,
-    outlineColor: '#000000',
-    outlineWidth: 6,
   },
   thin: {
     ...defaultStyle(),
@@ -37,9 +34,6 @@ export const PRESETS: Record<PresetName, Partial<ArrowStyle>> = {
     headStyle: 'triangle',
     headSize: 4.5,
     headAngle: 28,
-    outlineOn: true,
-    outlineColor: '#222222',
-    outlineWidth: 5,
   },
 };
 
