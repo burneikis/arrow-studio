@@ -111,7 +111,7 @@ document.getElementById('btn-export')!.addEventListener('click', () => {
 document.getElementById('btn-copy')!.addEventListener('click', async () => {
   const btn = document.getElementById('btn-copy') as HTMLButtonElement;
   try {
-    await copyPNG(arrow, bgImage);
+    await copyPNG(arrow);
     const orig = btn.textContent!;
     btn.textContent = 'Copied!';
     setTimeout(() => { btn.textContent = orig; }, 1500);

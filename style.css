@@ -36,7 +36,7 @@ header {
   letter-spacing: -0.02em;
 }
 
-#btn-export {
+#btn-export, #btn-copy {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -50,7 +50,7 @@ header {
   cursor: pointer;
   transition: background 0.15s;
 }
-#btn-export:hover { background: var(--accent-hover); }
+#btn-export:hover, #btn-copy:hover { background: var(--accent-hover); }
 
 main {
   display: flex;

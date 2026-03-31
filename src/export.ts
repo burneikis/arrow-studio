@@ -26,8 +26,8 @@ export function exportPNG(arrow: ArrowState, bgImage: HTMLImageElement | null = 
   }, 'image/png');
 }
 
-export async function copyPNG(arrow: ArrowState, bgImage: HTMLImageElement | null = null) {
-  const offscreen = renderToCanvas(arrow, bgImage);
+export async function copyPNG(arrow: ArrowState) {
+  const offscreen = renderToCanvas(arrow, null);
   return new Promise<void>((resolve, reject) => {
     offscreen.toBlob(async blob => {
       if (!blob) { reject(new Error('toBlob failed')); return; }
