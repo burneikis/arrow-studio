@@ -6,15 +6,19 @@ function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
 
-function bindRange(id: string, get: () => number, set: (v: number) => void, factor: number, onChange: () => void) {
+function bindRange(id: string, valId: string | null, get: () => number, set: (v: number) => void, factor: number, decimals: number, onChange: () => void) {
   const input = el<HTMLInputElement>(id);
+  const valEl = valId ? el<HTMLElement>(valId) : null;
+  const fmt = (v: number) => (factor === 1 ? String(Math.round(v)) : v.toFixed(decimals));
   input.addEventListener('input', () => {
     const v = parseFloat(input.value) / factor;
     set(v);
+    if (valEl) valEl.textContent = fmt(v);
     onChange();
   });
   const v = get();
   input.value = String(v * factor);
+  if (valEl) valEl.textContent = fmt(v);
 }
 
 function bindColor(id: string, get: () => string, set: (v: string) => void, onChange: () => void) {
@@ -32,19 +36,23 @@ function bindSelect(id: string, get: () => string, set: (v: string) => void, onC
 export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLInputElement>('ctrl-color')).value = style.color;
   (el<HTMLInputElement>('ctrl-stroke')).value = String(style.strokeWidth);
+  (el<HTMLElement>('val-stroke')).textContent = String(style.strokeWidth);
   (el<HTMLSelectElement>('ctrl-head-style')).value = style.headStyle;
   (el<HTMLInputElement>('ctrl-head-size')).value = String(Math.round(style.headSize * 10));
+  (el<HTMLElement>('val-head-size')).textContent = style.headSize.toFixed(1);
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
+  (el<HTMLElement>('val-head-angle')).textContent = String(style.headAngle);
   (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
+  (el<HTMLElement>('val-gap')).textContent = String(style.gap);
 }
 
 export function bindControls(style: ArrowStyle, onChange: OnChange) {
   const fire = () => onChange(style);
 
   bindColor('ctrl-color', () => style.color, v => style.color = v, fire);
-  bindRange('ctrl-stroke', () => style.strokeWidth, v => style.strokeWidth = v, 1, fire);
+  bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire);
   bindSelect('ctrl-head-style', () => style.headStyle, v => style.headStyle = v as any, fire);
-  bindRange('ctrl-head-size', () => style.headSize, v => style.headSize = v, 10, fire);
-  bindRange('ctrl-head-angle', () => style.headAngle, v => style.headAngle = v, 1, fire);
-  bindRange('ctrl-gap', () => style.gap, v => style.gap = v, 1, fire);
+  bindRange('ctrl-head-size',  'val-head-size',  () => style.headSize,    v => style.headSize = v,    10, 1, fire);
+  bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle,   v => style.headAngle = v,   1,  0, fire);
+  bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire);
 }
