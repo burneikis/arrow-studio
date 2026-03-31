@@ -62,7 +62,7 @@ wrapper.addEventListener('wheel', (e: WheelEvent) => {
   if (e.altKey) {
     // Alt + scroll → zoom
     const delta = -e.deltaY * ZOOM_SPEED;
-    const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * (1 + delta * 10)));
+    const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * (1 + delta)));
     // Zoom towards cursor position relative to wrapper center
     const rect = wrapper.getBoundingClientRect();
     const cx = e.clientX - (rect.left + rect.width / 2);
