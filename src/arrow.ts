@@ -115,14 +115,18 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
   }
 }
 
-/** How far back to start the shaft (in t-space) so it doesn't stick through the head */
+/** How far back to stop the shaft so its edges seamlessly meet the arrowhead sides.
+ *  The arrowhead half-width at distance d from tip = d * tan(halfAngle).
+ *  The shaft half-width = strokeWidth / 2.
+ *  They meet at: d = strokeWidth / (2 * tan(halfAngle))  — the "seam" distance.
+ *  gap=0 stops exactly there (no visible gap, arrowhead fill covers shaft end).
+ *  gap>0 pulls the shaft further back by that many pixels. */
 function shaftEndT(arrow: ArrowState): number {
   const {start, end, control, style} = arrow;
-  const headLen = style.strokeWidth * style.headSize;
-  const stopDist = headLen + style.gap;
-  const dx = end.x - start.x, dy = end.y - start.y;
-  const straight = Math.hypot(dx, dy);
-  if (straight === 0) return 1;
+  const halfAngle = (style.headAngle * Math.PI) / 180;
+  const seamDist = style.strokeWidth / (2 * Math.tan(halfAngle));
+  const stopDist = seamDist + style.gap;
+  if (stopDist <= 0) return 1;
   let t = 1;
   const steps = 200;
   for (let i = steps; i >= 0; i--) {
