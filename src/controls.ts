@@ -6,7 +6,7 @@ function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
 
-function bindRange(id: string, valId: string | null, get: () => number, set: (v: number) => void, factor: number, decimals: number, onChange: () => void) {
+function bindRange(id: string, valId: string | null, get: () => number, set: (v: number) => void, factor: number, decimals: number, onLive: () => void, onCommit: () => void) {
   const input = el<HTMLInputElement>(id);
   const valEl = valId ? el<HTMLElement>(valId) : null;
   const fmt = (v: number) => (factor === 1 ? String(Math.round(v)) : v.toFixed(decimals));
@@ -14,7 +14,10 @@ function bindRange(id: string, valId: string | null, get: () => number, set: (v:
     const v = parseFloat(input.value) / factor;
     set(v);
     if (valEl) valEl.textContent = fmt(v);
-    onChange();
+    onLive();
+  });
+  input.addEventListener('change', () => {
+    onCommit();
   });
   const v = get();
   input.value = String(v * factor);
@@ -50,13 +53,14 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLElement>('val-gap')).textContent = String(style.gap);
 }
 
-export function bindControls(style: ArrowStyle, onChange: OnChange) {
+export function bindControls(style: ArrowStyle, onChange: OnChange, onCommit: OnChange) {
   const fire = () => onChange(style);
+  const commit = () => onCommit(style);
 
   bindColor('ctrl-color', () => style.color, v => style.color = v, fire);
-  bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire);
+  bindRange('ctrl-stroke',     'val-stroke',     () => style.strokeWidth, v => style.strokeWidth = v, 1,  0, fire, commit);
   bindCheckbox('ctrl-filled', () => style.headStyle === 'filled', v => { style.headStyle = v ? 'filled' : 'open'; }, fire);
-  bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire);
+  bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire, commit);
   bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle, v => {
     style.headAngle = v;
     // Inner angle max = outer angle - 4
@@ -68,7 +72,7 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
       innerInput.value = String(maxInner);
       el<HTMLElement>('val-head-inner-angle').textContent = String(maxInner);
     }
-  }, 1, 0, fire);
-  bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire);
-  bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire);
+  }, 1, 0, fire, commit);
+  bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire, commit);
+  bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire, commit);
 }

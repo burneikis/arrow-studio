@@ -101,7 +101,7 @@ const handles = new HandleManager(canvas, arrow, redraw);
 handles.onDragEnd = pushHistory;
 
 // ── Style controls ────────────────────────────────────────────────────────────
-bindControls(arrow.style, () => { pushHistory(); redraw(); });
+bindControls(arrow.style, () => { redraw(); }, () => { pushHistory(); redraw(); });
 
 // ── Export / copy ─────────────────────────────────────────────────────────────
 document.getElementById('btn-export')!.addEventListener('click', () => {
