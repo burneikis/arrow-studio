@@ -1,13 +1,13 @@
-export type HeadStyle = 'filled' | 'open';
+export type HeadStyle = "filled" | "open";
 
 export interface ArrowStyle {
   color: string;
   strokeWidth: number;
   headStyle: HeadStyle;
-  headLength: number;    // px length of arrowhead
-  headAngle: number;     // degrees — outer half-angle
+  headLength: number; // px length of arrowhead
+  headAngle: number; // degrees — outer half-angle
   headInnerAngle: number; // degrees — pushes back-centre toward tip (0 = flat back)
-  gap: number;           // px gap between shaft and arrowhead
+  gap: number; // px gap between shaft and arrowhead
 }
 
 export interface ArrowState {
@@ -19,9 +19,9 @@ export interface ArrowState {
 
 export function defaultStyle(): ArrowStyle {
   return {
-    color: '#FF0000',
+    color: "#FF0000",
     strokeWidth: 18,
-    headStyle: 'filled',
+    headStyle: "filled",
     headLength: 72,
     headAngle: 28,
     headInnerAngle: 23,
@@ -30,7 +30,12 @@ export function defaultStyle(): ArrowStyle {
 }
 
 /** Quadratic bezier point */
-function bezierPoint(t: number, p0: {x:number;y:number}, p1: {x:number;y:number}, p2: {x:number;y:number}) {
+function bezierPoint(
+  t: number,
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+) {
   const mt = 1 - t;
   return {
     x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
@@ -39,7 +44,12 @@ function bezierPoint(t: number, p0: {x:number;y:number}, p1: {x:number;y:number}
 }
 
 /** Tangent direction at t (unnormalized) */
-function bezierTangent(t: number, p0: {x:number;y:number}, p1: {x:number;y:number}, p2: {x:number;y:number}) {
+function bezierTangent(
+  t: number,
+  p0: { x: number; y: number },
+  p1: { x: number; y: number },
+  p2: { x: number; y: number },
+) {
   const mt = 1 - t;
   return {
     x: 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
@@ -47,21 +57,25 @@ function bezierTangent(t: number, p0: {x:number;y:number}, p1: {x:number;y:numbe
   };
 }
 
-function normalize(v: {x:number;y:number}) {
+function normalize(v: { x: number; y: number }) {
   const len = Math.hypot(v.x, v.y);
-  return len === 0 ? {x:1,y:0} : {x: v.x/len, y: v.y/len};
+  return len === 0 ? { x: 1, y: 0 } : { x: v.x / len, y: v.y / len };
 }
 
 function hexToRgba(hex: string, alpha: number): string {
-  const r = parseInt(hex.slice(1,3), 16);
-  const g = parseInt(hex.slice(3,5), 16);
-  const b = parseInt(hex.slice(5,7), 16);
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-function drawShaft(ctx: CanvasRenderingContext2D, arrow: ArrowState, endT: number) {
+function drawShaft(
+  ctx: CanvasRenderingContext2D,
+  arrow: ArrowState,
+  endT: number,
+) {
   // endT < 1 to stop shaft before arrowhead tip
-  const {start, end, control} = arrow;
+  const { start, end, control } = arrow;
   // compute adjusted end point at endT
   const stopPt = bezierPoint(endT, start, control, end);
 
@@ -70,20 +84,31 @@ function drawShaft(ctx: CanvasRenderingContext2D, arrow: ArrowState, endT: numbe
   ctx.quadraticCurveTo(control.x, control.y, stopPt.x, stopPt.y);
 }
 
-function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: boolean, extraHeadLen = 0) {
-  const {start, end, control, style} = arrow;
+function drawArrowhead(
+  ctx: CanvasRenderingContext2D,
+  arrow: ArrowState,
+  fill: boolean,
+  extraHeadLen = 0,
+) {
+  const { start, end, control, style } = arrow;
   const tangent = normalize(bezierTangent(1, start, control, end));
   const tip = end;
   const headLen = style.headLength + extraHeadLen;
   const halfAngle = (style.headAngle * Math.PI) / 180;
 
   const angle = Math.atan2(tangent.y, tangent.x);
-  const left  = { x: tip.x - headLen * Math.cos(angle - halfAngle), y: tip.y - headLen * Math.sin(angle - halfAngle) };
-  const right = { x: tip.x - headLen * Math.cos(angle + halfAngle), y: tip.y - headLen * Math.sin(angle + halfAngle) };
+  const left = {
+    x: tip.x - headLen * Math.cos(angle - halfAngle),
+    y: tip.y - headLen * Math.sin(angle - halfAngle),
+  };
+  const right = {
+    x: tip.x - headLen * Math.cos(angle + halfAngle),
+    y: tip.y - headLen * Math.sin(angle + halfAngle),
+  };
 
   ctx.beginPath();
-  // Clamp inner angle: must be >= (headAngle - 5) so the notch stays reasonable.
-  const clampedInner = Math.max(style.headInnerAngle, style.headAngle - 5);
+  // Clamp inner angle: must be <= (headAngle - 1).
+  const clampedInner = Math.min(style.headInnerAngle, style.headAngle - 1);
   const innerRad = (clampedInner * Math.PI) / 180;
   const midDist = headLen * Math.cos(halfAngle + innerRad);
   const mid = {
@@ -91,14 +116,15 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
     y: tip.y - midDist * Math.sin(angle),
   };
 
-  if (style.headStyle === 'filled') {
+  if (style.headStyle === "filled") {
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
     if (clampedInner > 0) ctx.lineTo(mid.x, mid.y);
     ctx.lineTo(right.x, right.y);
     ctx.closePath();
-    if (fill) ctx.fill(); else ctx.stroke();
-  } else if (style.headStyle === 'open') {
+    if (fill) ctx.fill();
+    else ctx.stroke();
+  } else if (style.headStyle === "open") {
     ctx.moveTo(tip.x, tip.y);
     ctx.lineTo(left.x, left.y);
     ctx.moveTo(tip.x, tip.y);
@@ -114,7 +140,7 @@ function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: b
  *  gap=0 stops exactly there (no visible gap, arrowhead fill covers shaft end).
  *  gap>0 pulls the shaft further back by that many pixels. */
 function shaftEndT(arrow: ArrowState): number {
-  const {start, end, control, style} = arrow;
+  const { start, end, control, style } = arrow;
   const halfAngle = (style.headAngle * Math.PI) / 180;
   const seamDist = style.strokeWidth / (2 * Math.tan(halfAngle));
   const stopDist = seamDist + style.gap;
@@ -133,7 +159,7 @@ function shaftEndT(arrow: ArrowState): number {
 }
 
 export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
-  const {style} = arrow;
+  const { style } = arrow;
   ctx.save();
 
   const endT = shaftEndT(arrow);
@@ -141,13 +167,13 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
   ctx.strokeStyle = style.color;
   ctx.fillStyle = style.color;
   ctx.lineWidth = style.strokeWidth;
-  ctx.lineCap = 'butt';
-  ctx.lineJoin = 'round';
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "round";
 
   drawShaft(ctx, arrow, endT);
   ctx.stroke();
 
-  drawArrowhead(ctx, arrow, style.headStyle === 'filled');
+  drawArrowhead(ctx, arrow, style.headStyle === "filled");
 
   ctx.restore();
 }

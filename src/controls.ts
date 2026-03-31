@@ -42,7 +42,9 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLElement>('val-head-length')).textContent = String(style.headLength);
   (el<HTMLInputElement>('ctrl-head-angle')).value = String(style.headAngle);
   (el<HTMLElement>('val-head-angle')).textContent = String(style.headAngle);
-  (el<HTMLInputElement>('ctrl-head-inner-angle')).value = String(style.headInnerAngle);
+  const innerInput = el<HTMLInputElement>('ctrl-head-inner-angle');
+  innerInput.max = String(style.headAngle - 4);
+  innerInput.value = String(style.headInnerAngle);
   (el<HTMLElement>('val-head-inner-angle')).textContent = String(style.headInnerAngle);
   (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
   (el<HTMLElement>('val-gap')).textContent = String(style.gap);
@@ -57,14 +59,14 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
   bindRange('ctrl-head-length', 'val-head-length', () => style.headLength, v => style.headLength = v, 1, 0, fire);
   bindRange('ctrl-head-angle', 'val-head-angle', () => style.headAngle, v => {
     style.headAngle = v;
-    // Keep inner angle >= outer angle - 5
+    // Inner angle max = outer angle - 4
     const innerInput = el<HTMLInputElement>('ctrl-head-inner-angle');
-    const minInner = v - 5;
-    innerInput.min = String(minInner);
-    if (style.headInnerAngle < minInner) {
-      style.headInnerAngle = minInner;
-      innerInput.value = String(minInner);
-      el<HTMLElement>('val-head-inner-angle').textContent = String(minInner);
+    const maxInner = v - 4;
+    innerInput.max = String(maxInner);
+    if (style.headInnerAngle > maxInner) {
+      style.headInnerAngle = maxInner;
+      innerInput.value = String(maxInner);
+      el<HTMLElement>('val-head-inner-angle').textContent = String(maxInner);
     }
   }, 1, 0, fire);
   bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire);
