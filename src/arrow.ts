@@ -12,12 +12,6 @@ export interface ArrowStyle {
   outlineOn: boolean;
   outlineColor: string;
   outlineWidth: number;
-  shadowOn: boolean;
-  shadowBlur: number;
-  shadowColor: string;   // hex
-  shadowAlpha: number;   // 0–1
-  shadowOffsetX: number;
-  shadowOffsetY: number;
 }
 
 export interface ArrowState {
@@ -32,19 +26,13 @@ export function defaultStyle(): ArrowStyle {
     color: '#FF0000',
     strokeWidth: 18,
     headStyle: 'triangle',
-    headSize: 2.5,
+    headSize: 4.0,
     headAngle: 28,
     tailStyle: 'flat',
     opacity: 1,
     outlineOn: false,
     outlineColor: '#000000',
     outlineWidth: 4,
-    shadowOn: false,
-    shadowBlur: 8,
-    shadowColor: '#000000',
-    shadowAlpha: 0.53,
-    shadowOffsetX: 4,
-    shadowOffsetY: 4,
   };
 }
 
@@ -89,11 +77,11 @@ function drawShaft(ctx: CanvasRenderingContext2D, arrow: ArrowState, endT: numbe
   ctx.quadraticCurveTo(control.x, control.y, stopPt.x, stopPt.y);
 }
 
-function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: boolean) {
+function drawArrowhead(ctx: CanvasRenderingContext2D, arrow: ArrowState, fill: boolean, extraHeadLen = 0) {
   const {start, end, control, style} = arrow;
   const tangent = normalize(bezierTangent(1, start, control, end));
   const tip = end;
-  const headLen = style.strokeWidth * style.headSize;
+  const headLen = style.strokeWidth * style.headSize + extraHeadLen;
   const halfAngle = (style.headAngle * Math.PI) / 180;
 
   const angle = Math.atan2(tangent.y, tangent.x);
@@ -157,14 +145,6 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
 
   const endT = shaftEndT(arrow);
 
-  // Shadow
-  if (style.shadowOn) {
-    ctx.shadowBlur = style.shadowBlur;
-    ctx.shadowColor = hexToRgba(style.shadowColor, style.shadowAlpha);
-    ctx.shadowOffsetX = style.shadowOffsetX;
-    ctx.shadowOffsetY = style.shadowOffsetY;
-  }
-
   // Outline pass
   if (style.outlineOn) {
     ctx.save();
@@ -180,14 +160,9 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
       ctx.fillStyle = style.outlineColor;
     }
     ctx.lineWidth = style.strokeWidth + style.outlineWidth * 2;
-    drawArrowhead(ctx, arrow, style.headStyle !== 'chevron');
+    drawArrowhead(ctx, arrow, style.headStyle !== 'chevron', style.outlineWidth);
 
     ctx.restore();
-    // Turn off shadow after first pass
-    ctx.shadowBlur = 0;
-    ctx.shadowColor = 'transparent';
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
   }
 
   // Main fill pass

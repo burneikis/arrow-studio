@@ -26,6 +26,30 @@ const handles = new HandleManager(canvas, arrow, redraw);
 // Style controls
 bindControls(arrow.style, () => redraw());
 
+// Bend control — moves the quadratic control point perpendicular to the start→end axis
+function applyBend(bend: number) {
+  const { start, end } = arrow;
+  const mx = (start.x + end.x) / 2;
+  const my = (start.y + end.y) / 2;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return;
+  const px = -dy / len;
+  const py =  dx / len;
+  arrow.control = { x: mx + px * bend, y: my + py * bend };
+}
+
+const bendInput = document.getElementById('ctrl-bend') as HTMLInputElement;
+const bendVal   = document.getElementById('val-bend')  as HTMLSpanElement;
+bendInput.addEventListener('input', () => {
+  const v = parseFloat(bendInput.value);
+  bendVal.textContent = String(v);
+  applyBend(v);
+  redraw();
+});
+applyBend(parseFloat(bendInput.value));
+
 // Preset buttons
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(btn => {
   btn.addEventListener('click', () => {

@@ -56,16 +56,7 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLInputElement>('ctrl-outline-color')).value = style.outlineColor;
   (el<HTMLInputElement>('ctrl-outline-width')).value = String(style.outlineWidth);
   (el<HTMLSpanElement>('val-outline-width')).textContent = String(style.outlineWidth);
-  (el<HTMLInputElement>('ctrl-shadow-on')).checked = style.shadowOn;
-  (el<HTMLInputElement>('ctrl-shadow-blur')).value = String(style.shadowBlur);
-  (el<HTMLSpanElement>('val-shadow-blur')).textContent = String(style.shadowBlur);
-  (el<HTMLInputElement>('ctrl-shadow-x')).value = String(style.shadowOffsetX);
-  (el<HTMLSpanElement>('val-shadow-x')).textContent = String(style.shadowOffsetX);
-  (el<HTMLInputElement>('ctrl-shadow-y')).value = String(style.shadowOffsetY);
-  (el<HTMLSpanElement>('val-shadow-y')).textContent = String(style.shadowOffsetY);
-  (el<HTMLInputElement>('ctrl-shadow-color')).value = style.shadowColor;
-  (el<HTMLInputElement>('ctrl-shadow-alpha')).value = String(Math.round(style.shadowAlpha * 100));
-  (el<HTMLSpanElement>('val-shadow-alpha')).textContent = String(Math.round(style.shadowAlpha * 100));
+
 }
 
 export function bindControls(style: ArrowStyle, onChange: OnChange) {
@@ -83,10 +74,5 @@ export function bindControls(style: ArrowStyle, onChange: OnChange) {
   bindColor('ctrl-outline-color', () => style.outlineColor, v => style.outlineColor = v, fire);
   bindRange('ctrl-outline-width', 'val-outline-width', 1, () => style.outlineWidth, v => style.outlineWidth = v, fire);
 
-  bindCheckbox('ctrl-shadow-on', () => style.shadowOn, v => style.shadowOn = v, fire);
-  bindRange('ctrl-shadow-blur', 'val-shadow-blur', 1, () => style.shadowBlur, v => style.shadowBlur = v, fire);
-  bindRange('ctrl-shadow-x', 'val-shadow-x', 1, () => style.shadowOffsetX, v => style.shadowOffsetX = v, fire);
-  bindRange('ctrl-shadow-y', 'val-shadow-y', 1, () => style.shadowOffsetY, v => style.shadowOffsetY = v, fire);
-  bindColor('ctrl-shadow-color', () => style.shadowColor, v => style.shadowColor = v, fire);
-  bindRange('ctrl-shadow-alpha', 'val-shadow-alpha', 100, () => style.shadowAlpha, v => style.shadowAlpha = v, fire);
+
 }
