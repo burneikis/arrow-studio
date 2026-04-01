@@ -8,6 +8,7 @@ export interface ArrowStyle {
   headAngle: number; // degrees — outer half-angle
   headInnerAngle: number; // degrees — pushes back-centre toward tip (0 = flat back)
   gap: number; // px gap between shaft and arrowhead
+  tailTaper: number; // 0 = uniform, 1 = tapers to a point at the tail
 }
 
 export interface ArrowState {
@@ -26,6 +27,7 @@ export function defaultStyle(): ArrowStyle {
     headAngle: 28,
     headInnerAngle: 23,
     gap: 0,
+    tailTaper: 0,
   };
 }
 
@@ -74,14 +76,41 @@ function drawShaft(
   arrow: ArrowState,
   endT: number,
 ) {
-  // endT < 1 to stop shaft before arrowhead tip
-  const { start, end, control } = arrow;
-  // compute adjusted end point at endT
-  const stopPt = bezierPoint(endT, start, control, end);
+  const { start, end, control, style } = arrow;
+  const taper = style.tailTaper ?? 0;
+
+  if (taper <= 0) {
+    // Fast path: plain stroked bezier
+    const stopPt = bezierPoint(endT, start, control, end);
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.quadraticCurveTo(control.x, control.y, stopPt.x, stopPt.y);
+    return;
+  }
+
+  // Build a filled ribbon polygon along the bezier, tapering from
+  // half-width*(1-taper) at t=0 to half-width at t=endT.
+  const halfW = style.strokeWidth / 2;
+  const steps = 64;
+  const left: { x: number; y: number }[] = [];
+  const right: { x: number; y: number }[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * endT;
+    const pt = bezierPoint(t, start, control, end);
+    const tan = normalize(bezierTangent(t, start, control, end));
+    const norm = { x: -tan.y, y: tan.x };
+    // At t=0 (tail) width = halfW*(1-taper); at t=endT (head) width = halfW
+    const w = halfW * ((1 - taper) + taper * (t / endT));
+    left.push({ x: pt.x + norm.x * w, y: pt.y + norm.y * w });
+    right.push({ x: pt.x - norm.x * w, y: pt.y - norm.y * w });
+  }
 
   ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  ctx.quadraticCurveTo(control.x, control.y, stopPt.x, stopPt.y);
+  ctx.moveTo(left[0].x, left[0].y);
+  for (let i = 1; i <= steps; i++) ctx.lineTo(left[i].x, left[i].y);
+  for (let i = steps; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+  ctx.closePath();
 }
 
 function drawArrowhead(
@@ -171,7 +200,11 @@ export function drawArrow(ctx: CanvasRenderingContext2D, arrow: ArrowState) {
   ctx.lineJoin = "round";
 
   drawShaft(ctx, arrow, endT);
-  ctx.stroke();
+  if ((style.tailTaper ?? 0) > 0) {
+    ctx.fill();
+  } else {
+    ctx.stroke();
+  }
 
   drawArrowhead(ctx, arrow, style.headStyle === "filled");
 

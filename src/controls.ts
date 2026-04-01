@@ -51,6 +51,8 @@ export function syncControlsToStyle(style: ArrowStyle) {
   (el<HTMLElement>('val-head-inner-angle')).textContent = String(style.headInnerAngle);
   (el<HTMLInputElement>('ctrl-gap')).value = String(style.gap);
   (el<HTMLElement>('val-gap')).textContent = String(style.gap);
+  (el<HTMLInputElement>('ctrl-tail-taper')).value = String(Math.round((style.tailTaper ?? 0) * 100));
+  (el<HTMLElement>('val-tail-taper')).textContent = String(Math.round((style.tailTaper ?? 0) * 100));
 }
 
 export function bindControls(style: ArrowStyle, onChange: OnChange, onCommit: OnChange) {
@@ -75,4 +77,5 @@ export function bindControls(style: ArrowStyle, onChange: OnChange, onCommit: On
   }, 1, 0, fire, commit);
   bindRange('ctrl-head-inner-angle', 'val-head-inner-angle', () => style.headInnerAngle, v => style.headInnerAngle = v, 1, 0, fire, commit);
   bindRange('ctrl-gap',        'val-gap',        () => style.gap,         v => style.gap = v,         1,  0, fire, commit);
+  bindRange('ctrl-tail-taper', 'val-tail-taper', () => (style.tailTaper ?? 0) * 100, v => style.tailTaper = v / 100, 1, 0, fire, commit);
 }
