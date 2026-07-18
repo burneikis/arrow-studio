@@ -1,0 +1,7 @@
+services:
+  arrow-studio:
+    build: .
+    container_name: arrow-studio
+    restart: unless-stopped
+    ports:
+      - "8087:80"
